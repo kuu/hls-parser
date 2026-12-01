@@ -32,6 +32,11 @@ const SKIP_IF_REDUNDANT = [
 
 class LineArray extends Array<string> {
   baseUri?: string;
+  // Lines that went through the redundancy check. Used as a fast pre-filter so that
+  // the O(n) `includes` scan only runs when a duplicate is likely.
+  // It may hold stale entries if a post-processor overwrites lines by index,
+  // which is why a hit is always confirmed with `includes`.
+  private readonly seen = new Set<string>();
 
   constructor(baseUri?: string) {
     super();
@@ -49,15 +54,26 @@ class LineArray extends Array<string> {
         super.push(elem);
         continue;
       }
-      if (this.includes(elem)) {
+      if (this.seen.has(elem) && this.includes(elem)) {
         if (SKIP_IF_REDUNDANT.some(item => elem.startsWith(item))) {
           continue;
         }
         utils.INVALIDPLAYLIST(`Redundant item (${elem})`);
       }
+      this.seen.add(elem);
       super.push(elem);
     }
     return this.length;
+  }
+
+  // Register lines a post-processor may have written by index (its range plus the preceding line)
+  resync(start: number, end: number) {
+    for (let i = Math.max(0, start - 1); i <= end && i < this.length; i++) {
+      const line = this[i];
+      if (typeof line === 'string' && line.startsWith('#')) {
+        this.seen.add(line);
+      }
+    }
   }
 
   override join(separator: string | undefined = ','): string {
@@ -103,6 +119,7 @@ function buildMasterPlaylist(lines: LineArray, playlist: MasterPlaylist, postPro
     buildVariant(lines, variant);
     if (postProcess?.variantProcessor) {
       postProcess.variantProcessor(lines, base, lines.length - 1, variant, i);
+      lines.resync(base, lines.length - 1);
     }
   }
 }
@@ -315,6 +332,7 @@ function buildMediaPlaylist(lines: LineArray, playlist: MediaPlaylist, postProce
     }
     if (postProcess?.segmentProcessor) {
       postProcess.segmentProcessor(lines, base, lines.length - 1, segment, i);
+      lines.resync(base, lines.length - 1);
     }
   }
   if (playlist.playlistType === 'VOD' && unclosedCueIn) {
