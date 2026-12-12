@@ -237,3 +237,57 @@ test('stringify.postProcess.variant.update', t => {
   const result = HLS.stringify(obj, {variantProcessor});
   t.is(result, utils.stripCommentsAndEmptyLines(expected));
 });
+
+function buildPdtPlaylist(count) {
+  const start = Date.UTC(2014, 2, 5, 11, 14);
+  let text = '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n';
+  for (let i = 0; i < count; i++) {
+    text += `#EXT-X-PROGRAM-DATE-TIME:${new Date(start + (i * 6000)).toISOString()}\n#EXTINF:6,\nhttp://media.example.com/${i}.ts\n`;
+  }
+  return text;
+}
+
+test('stringify.largePlaylist', t => {
+  const count = 50_000;
+  const obj = HLS.parse(buildPdtPlaylist(count));
+  const result = HLS.stringify(obj);
+  t.is(result.split('\n').length, 3 + (count * 3));
+});
+
+test('stringify.redundancy.detectsDuplicateTag', t => {
+  const obj = HLS.parse(buildPdtPlaylist(2));
+  obj.segments[1].programDateTime = obj.segments[0].programDateTime;
+  t.throws(() => HLS.stringify(obj), {message: /Redundant item/});
+});
+
+test('stringify.postProcess.segment.deleteThenRepeat', t => {
+  const obj = HLS.parse(buildPdtPlaylist(2));
+  obj.segments[1].programDateTime = obj.segments[0].programDateTime;
+  const segmentProcessor = (lines, start, end, segment, i) => {
+    if (i !== 0) {
+      return;
+    }
+    for (let j = start; j <= end; j++) {
+      if (lines[j].startsWith('#EXT-X-PROGRAM-DATE-TIME')) {
+        lines[j] = '';
+      }
+    }
+  };
+  const result = HLS.stringify(obj, {segmentProcessor});
+  t.is(result.split('\n').filter(line => line.startsWith('#EXT-X-PROGRAM-DATE-TIME')).length, 1);
+});
+
+test('stringify.postProcess.segment.writeThenRepeat', t => {
+  const obj = HLS.parse(buildPdtPlaylist(2));
+  const segmentProcessor = (lines, start, end, segment, i) => {
+    if (i !== 0) {
+      return;
+    }
+    for (let j = start; j <= end; j++) {
+      if (lines[j].startsWith('#EXT-X-PROGRAM-DATE-TIME')) {
+        lines[j] = `#EXT-X-PROGRAM-DATE-TIME:${obj.segments[1].programDateTime.toISOString()}`;
+      }
+    }
+  };
+  t.throws(() => HLS.stringify(obj, {segmentProcessor}), {message: /Redundant item/});
+});
