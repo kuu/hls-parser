@@ -47,6 +47,9 @@
     "webpack-cli": "^6.0.1",
     "xo": "^0.60.0"
   },
+  "overrides": {
+    "tar": "^8.1.7"
+  },
   "ava": {
     "typescript": {
       "compile": "tsc",
