@@ -466,6 +466,8 @@ function buildDateRange(dateRange: DateRange) {
     if (key.startsWith('X-')) {
       if (typeof dateRange.attributes[key] === 'number') {
         attrs.push(`${key}=${dateRange.attributes[key]}`);
+      } else if (dateRange.attributes[key] instanceof Uint8Array) {
+        attrs.push(`${key}=${utils.byteSequenceToHex(dateRange.attributes[key])}`);
       } else {
         attrs.push(`${key}=${quoted(dateRange.attributes[key])}`);
       }

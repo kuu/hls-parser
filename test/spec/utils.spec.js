@@ -66,6 +66,8 @@ test('utils.hexToByteSequence', t => {
   t.deepEqual(utils.hexToByteSequence('0x000000'), new Uint8Array([0, 0, 0]));
   t.deepEqual(utils.hexToByteSequence('0xFFFFFF'), new Uint8Array([255, 255, 255]));
   t.deepEqual(utils.hexToByteSequence('FFFFFF'), new Uint8Array([255, 255, 255]));
+  t.deepEqual(utils.hexToByteSequence('0xFFF'), new Uint8Array([15, 255]));
+  t.deepEqual(utils.hexToByteSequence('0x1'), new Uint8Array([1]));
 });
 
 test('utils.byteSequenceToHex', t => {
