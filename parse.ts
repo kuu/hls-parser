@@ -832,8 +832,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       if (parts.length > 0 && !playlist.endlist && !parts.at(-1)?.hint) {
         utils.INVALIDPLAYLIST('If the Playlist contains EXT-X-PART tags and does not contain an EXT-X-ENDLIST tag, the Playlist must contain an EXT-X-PRELOAD-HINT tag with a TYPE=PART attribute');
       }
-      // @ts-expect-error TODO check if this is not a bug the third argument should be a discontinuitySequence
-      addSegment(playlist, segment, currentKey, currentMap);
+      addSegment(playlist, segment, discontinuitySequence, currentKey!, currentMap!);
       if (!containsParts && segment.parts.length > 0) {
         containsParts = true;
       }
