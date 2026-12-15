@@ -869,6 +869,21 @@ function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequ
       utils.INVALIDPLAYLIST('If offset of EXT-X-BYTERANGE is not present, a previous Media Segment MUST appear in the Playlist file');
     }
   }
+  if (segment.parts) {
+    let prevPart;
+    for (const part of segment.parts) {
+      if (part.byterange && part.byterange.offset === -1) {
+        if (prevPart && prevPart.byterange && prevPart.uri === part.uri) {
+          part.byterange.offset = prevPart.byterange.offset + prevPart.byterange.length;
+        } else {
+          utils.INVALIDPLAYLIST('If offset of BYTERANGE of EXT-X-PART is not present, a previous Part of the same Parent Segment MUST be a sub-range of the same media resource');
+        }
+      }
+      if (!part.hint) {
+        prevPart = part;
+      }
+    }
+  }
   playlist.segments.push(segment);
   return [segment.discontinuitySequence, segment.key!, segment.map];
 }

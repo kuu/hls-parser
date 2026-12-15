@@ -497,7 +497,7 @@ function buildParts(lines: LineArray, parts: PartialSegment[]) {
       const params: string[] = [];
       params.push(`DURATION=${part.duration}`, `URI="${part.uri}"`);
       if (part.byterange) {
-        params.push(`BYTERANGE=${buildByteRange(part.byterange)}`);
+        params.push(`BYTERANGE="${buildByteRange(part.byterange)}"`);
       }
       if (part.independent) {
         params.push('INDEPENDENT=YES');
