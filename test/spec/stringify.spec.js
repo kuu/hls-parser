@@ -291,3 +291,49 @@ test('stringify.postProcess.segment.writeThenRepeat', t => {
   };
   t.throws(() => HLS.stringify(obj, {segmentProcessor}), {message: /Redundant item/});
 });
+const MEDIA = '#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXT-X-KEY:METHOD=AES-128,URI="https://good.example/key"\n#EXTINF:10,title\nsegment.ts\n#EXT-X-ENDLIST';
+const MASTER = '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="en",URI="en.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1000,AUDIO="aud"\nv.m3u8';
+const INJECTED = 'x\r\n#EXT-X-KEY:METHOD=AES-128,URI="https://attacker.example/key"';
+
+for (const [name, value] of [['CR', 'a\rb'], ['LF', 'a\nb'], ['CRLF', INJECTED]]) {
+  test(`stringify.injection.segmentUri.${name}`, t => {
+    const obj = HLS.parse(MEDIA);
+    obj.segments[0].uri = value;
+    t.throws(() => HLS.stringify(obj), {message: /Line break/});
+  });
+  test(`stringify.injection.segmentTitle.${name}`, t => {
+    const obj = HLS.parse(MEDIA);
+    obj.segments[0].title = value;
+    t.throws(() => HLS.stringify(obj), {message: /Line break/});
+  });
+  test(`stringify.injection.keyUri.${name}`, t => {
+    const obj = HLS.parse(MEDIA);
+    obj.segments[0].key.uri = value;
+    t.throws(() => HLS.stringify(obj), {message: /Line break|Double quote/});
+  });
+  test(`stringify.injection.variantUri.${name}`, t => {
+    const obj = HLS.parse(MASTER);
+    obj.variants[0].uri = value;
+    t.throws(() => HLS.stringify(obj), {message: /Line break/});
+  });
+  test(`stringify.injection.renditionName.${name}`, t => {
+    const obj = HLS.parse(MASTER);
+    obj.variants[0].audio[0].name = value;
+    t.throws(() => HLS.stringify(obj), {message: /Line break|Double quote/});
+  });
+}
+
+test('stringify.injection.quote.keyUri', t => {
+  const obj = HLS.parse(MEDIA);
+  obj.segments[0].key.uri = 'https://good.example/key",KEYFORMAT="evil';
+  t.throws(() => HLS.stringify(obj), {message: /Double quote/});
+});
+test('stringify.injection.quote.renditionName', t => {
+  const obj = HLS.parse(MASTER);
+  obj.variants[0].audio[0].name = 'en",URI="https://attacker.example/a.m3u8';
+  t.throws(() => HLS.stringify(obj), {message: /Double quote/});
+});
+test('stringify.injection.validValuesStillWork', t => {
+  const obj = HLS.parse(MEDIA);
+  t.is(HLS.stringify(obj), MEDIA);
+});
