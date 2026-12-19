@@ -42,8 +42,6 @@ jspm_packages
 
 test
 .github/
-.node-version
-.travis.yml
 .npmignore
 data-structure.svg
 tsconfig.tsbuildinfo
@@ -51,3 +49,10 @@ webpack.config.js
 LICENSE
 *.ts
 !*.d.ts
+perf/
+tsconfig.json
+*.tgz
+*.gz
+.agents/
+.worktrees/
+.kiro/
