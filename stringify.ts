@@ -140,10 +140,10 @@ function buildMasterPlaylist(lines: LineArray, playlist: MasterPlaylist, postPro
 }
 
 function buildContentSteeringServer(contentSteering: ContentSteering) {
-  const attrs = [
-    `SERVER-URI=${quoted(contentSteering.serverUri)}`,
-    `PATHWAY-ID=${quoted(contentSteering.pathwayId)}`
-  ];
+  const attrs = [`SERVER-URI=${quoted(contentSteering.serverUri)}`];
+  if (contentSteering.pathwayId) {
+    attrs.push(`PATHWAY-ID=${quoted(contentSteering.pathwayId)}`);
+  }
   return `#EXT-X-CONTENT-STEERING:${attrs.join(',')}`;
 }
 

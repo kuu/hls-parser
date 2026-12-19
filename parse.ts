@@ -262,6 +262,7 @@ function parseTagParam(name: string, param): TagParam {
     case 'EXT-X-RENDITION-REPORT':
     case 'EXT-X-SKIP':
     case 'EXT-X-DEFINE':
+    case 'EXT-X-CONTENT-STEERING':
       return [null, parseAttributeList(param)];
     case 'EXTINF':
       return [parseEXTINF(param), null];
@@ -360,7 +361,7 @@ function parseVariant(lines, variantAttrs, uri: string, iFrameOnly: boolean, par
     allowedCpc: variantAttrs['ALLOWED-CPC'],
     videoRange: variantAttrs['VIDEO-RANGE'],
     stableVariantId: variantAttrs['STABLE-VARIANT-ID'],
-    pathwayId: variantAttrs['STABLE-PATHWAY-ID'],
+    pathwayId: variantAttrs['PATHWAY-ID'],
     programId: variantAttrs['PROGRAM-ID']
   });
   for (const line of lines) {
@@ -426,7 +427,7 @@ function parseMasterPlaylist(lines: Line[], params: Record<string, any>): Master
     const {name, value, attributes} = mapTo<Tag>(line);
     if (name === 'EXT-X-VERSION') {
       playlist.version = value;
-    } else if (name === 'EXT-X-CONTENT-STEERING-SERVER') {
+    } else if (name === 'EXT-X-CONTENT-STEERING') {
       const contentSteering = new ContentSteering({
         serverUri: attributes['SERVER-URI'],
         pathwayId: attributes['PATHWAY-ID']
