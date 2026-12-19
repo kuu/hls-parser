@@ -35,7 +35,7 @@ const LINE_BREAK = /[\r\n]/;
 function quoted(value: string | number) {
   const str = String(value);
   if (str.includes('"')) {
-    utils.INVALIDPLAYLIST(`Double quote detected in a quoted-string (${JSON.stringify(str)})`);
+    throw new Error(`Invalid Playlist : Double quote detected in a quoted-string (${JSON.stringify(str)})`);
   }
   return `"${str}"`;
 }
@@ -89,7 +89,7 @@ class LineArray extends Array<string> {
     // To prevent CRLF injection
     for (const line of this) {
       if (typeof line === 'string' && LINE_BREAK.test(line)) {
-        utils.INVALIDPLAYLIST(`Line break detected in a line (${JSON.stringify(line)})`);
+        throw new Error(`Invalid Playlist : Line break detected in a line (${JSON.stringify(line)})`);
       }
     }
     for (let i = this.length - 1; i >= 0; i--) {
