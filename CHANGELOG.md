@@ -13,6 +13,7 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 ### Added
 - Performance regression test, run as part of `npm test` ([#188])
 - Add CHANGELOG.md following Keep a Changelog 1.1.0⁠ ([#189])
+- Update `.gitignore` and `.npmignore` ([#190])
 
 ## [0.16.7] - 2026-12-19
 
@@ -637,3 +638,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#187]: https://github.com/kuu/hls-parser/pull/187
 [#188]: https://github.com/kuu/hls-parser/pull/188
 [#189]: https://github.com/kuu/hls-parser/pull/189
+[#190]: https://github.com/kuu/hls-parser/pull/190
