@@ -337,3 +337,16 @@ test('stringify.injection.validValuesStillWork', t => {
   const obj = HLS.parse(MEDIA);
   t.is(HLS.stringify(obj), MEDIA);
 });
+test('stringify.injection.throwsEvenIfNotStrictMode', t => {
+  HLS.setOptions({strictMode: false, silent: true});
+  try {
+    const crlf = HLS.parse(MEDIA);
+    crlf.segments[0].uri = INJECTED;
+    t.throws(() => HLS.stringify(crlf), {message: /Line break/});
+    const quote = HLS.parse(MEDIA);
+    quote.segments[0].key.uri = 'a",KEYFORMAT="evil';
+    t.throws(() => HLS.stringify(quote), {message: /Double quote/});
+  } finally {
+    HLS.setOptions({strictMode: true, silent: false});
+  }
+});
