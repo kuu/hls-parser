@@ -45,7 +45,7 @@ test
 .node-version
 .travis.yml
 .npmignore
-data-structure.png
+data-structure.svg
 tsconfig.tsbuildinfo
 webpack.config.js
 LICENSE
