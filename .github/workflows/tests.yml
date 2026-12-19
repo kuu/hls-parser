@@ -1,5 +1,5 @@
 name: HLS parser tests
-on: [ push ]
+on: [ push, pull_request ]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,6 +8,8 @@ jobs:
         node-version: [ 'current', 'lts/*', 'lts/-1' ]
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # perf test needs history to find the merge-base
       - name: Setup Node ${{ matrix.node-version }}
         uses: actions/setup-node@v6
         with:
