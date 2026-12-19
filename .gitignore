@@ -35,6 +35,7 @@ tsconfig.tsbuildinfo
 *.d.ts
 *.js
 !test/**/*.js
+!perf/**/*.js
 
 # Dependency directories
 node_modules
