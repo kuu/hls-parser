@@ -15,6 +15,9 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 - Add CHANGELOG.md following Keep a Changelog 1.1.0⁠ ([#189])
 - Update `.gitignore` and `.npmignore` ([#190])
 
+### Fixed
+- `stringify()` writes a hexadecimal `X-` attribute of `EXT-X-DATERANGE` as hexadecimal, and `parse()` keeps all digits of an odd-length hexadecimal value ([#191])
+
 ## [0.16.7] - 2026-12-19
 
 ### Added
@@ -639,3 +642,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#188]: https://github.com/kuu/hls-parser/pull/188
 [#189]: https://github.com/kuu/hls-parser/pull/189
 [#190]: https://github.com/kuu/hls-parser/pull/190
+[#191]: https://github.com/kuu/hls-parser/pull/191
