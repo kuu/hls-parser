@@ -350,3 +350,19 @@ test('stringify.injection.throwsEvenIfNotStrictMode', t => {
     HLS.setOptions({strictMode: true, silent: false});
   }
 });
+
+test('stringify.dateRange.endOnNext', t => {
+  const text = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-PROGRAM-DATE-TIME:2024-01-01T00:00:00.000Z
+#EXT-X-DATERANGE:ID="a",START-DATE="2024-01-01T00:00:00.000Z",CLASS="ads",END-ON-NEXT=YES
+#EXTINF:10,
+http://example.com/1.ts
+#EXT-X-DATERANGE:ID="b",START-DATE="2024-01-01T00:00:10.000Z",END-DATE="2024-01-01T00:00:20.000Z",CLASS="ads"
+#EXTINF:10,
+http://example.com/2.ts`;
+  const playlist = HLS.parse(text);
+  t.deepEqual(playlist.segments[0].dateRange.end, playlist.segments[1].dateRange.start);
+  t.is(HLS.stringify(playlist), text);
+  t.notThrows(() => HLS.parse(HLS.stringify(playlist)));
+});
