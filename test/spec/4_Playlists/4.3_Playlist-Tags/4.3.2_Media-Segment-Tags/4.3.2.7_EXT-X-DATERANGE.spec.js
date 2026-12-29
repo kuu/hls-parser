@@ -305,3 +305,37 @@ test('#EXT-X-DATERANGE_13', t => {
     http://example.com/1
   `);
 });
+
+// X-<client-attribute> with a hexadecimal-sequence value
+// is written back as a hexadecimal-sequence.
+test('#EXT-X-DATERANGE_14', t => {
+  const playlist = HLS.parse(`
+    #EXTM3U
+    #EXT-X-TARGETDURATION:10
+    #EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+    #EXT-X-DATERANGE:ID="ads",START-DATE="2010-02-19T14:54:23.000Z",X-BYTE=0xFFFEFDFC
+    #EXTINF:10,
+    http://example.com/1
+  `);
+  const text = HLS.stringify(playlist);
+  t.true(text.includes('X-BYTE=0xFFFEFDFC'));
+  const {attributes} = HLS.parse(text).segments[0].dateRange;
+  t.deepEqual(attributes['X-BYTE'], new Uint8Array([255, 254, 253, 252]));
+});
+
+// An odd number of hexadecimal digits keeps all of its digits.
+test('#EXT-X-DATERANGE_15', t => {
+  const playlist = HLS.parse(`
+    #EXTM3U
+    #EXT-X-TARGETDURATION:10
+    #EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+    #EXT-X-DATERANGE:ID="ads",START-DATE="2010-02-19T14:54:23.000Z",SCTE35-CMD=0xFFF,X-BYTE=0x1
+    #EXTINF:10,
+    http://example.com/1
+  `);
+  const {attributes} = playlist.segments[0].dateRange;
+  t.deepEqual(attributes['SCTE35-CMD'], new Uint8Array([15, 255]));
+  t.deepEqual(attributes['X-BYTE'], new Uint8Array([1]));
+  const text = HLS.stringify(playlist);
+  t.true(text.includes('SCTE35-CMD=0x0FFF,X-BYTE=0x01'));
+});
