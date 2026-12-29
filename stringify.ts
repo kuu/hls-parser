@@ -447,7 +447,8 @@ function buildDateRange(dateRange: DateRange) {
   if (dateRange.cue) {
     attrs.push(`CUE=${quoted(dateRange.cue)}`);
   }
-  if (dateRange.end) {
+  // END-DATE must not be used with END-ON-NEXT=YES (parse() works out the end of such a range)
+  if (dateRange.end && !dateRange.endOnNext) {
     attrs.push(`END-DATE=${quoted(utils.formatDate(dateRange.end))}`);
   }
   if (dateRange.duration) {
