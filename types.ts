@@ -9,9 +9,9 @@ class Rendition {
   language?: string;
   assocLanguage?: string;
   name: string;
-  isDefault: boolean;
-  autoselect: boolean;
-  forced: boolean;
+  isDefault?: boolean;
+  autoselect?: boolean;
+  forced?: boolean;
   instreamId?: string;
   characteristics?: string;
   channels?: string;
@@ -55,15 +55,15 @@ class Variant {
   isIFrameOnly?: boolean;
   bandwidth: number;
   averageBandwidth?: number;
-  score: number;
+  score?: number;
   codecs?: string;
   resolution?: Resolution;
   frameRate?: number;
   hdcpLevel?: string;
-  allowedCpc: AllowedCpc[];
-  videoRange: 'SDR' | 'HLG' | 'PQ';
-  stableVariantId: string;
-  pathwayId: string;
+  allowedCpc?: AllowedCpc[];
+  videoRange?: 'SDR' | 'HLG' | 'PQ';
+  stableVariantId?: string;
+  pathwayId?: string;
   programId: any;
   audio: (Rendition & {type: 'AUDIO'})[];
   video: (Rendition & {type: 'VIDEO'})[];
@@ -164,7 +164,7 @@ class Key {
 
 class ContentSteering {
   serverUri: string;
-  pathwayId: string;
+  pathwayId?: string;
 
   constructor({
     serverUri,
@@ -327,9 +327,9 @@ class MasterPlaylist extends Playlist {
 
 type LowLatencyCompatibility = {
   canBlockReload: boolean,
-  canSkipUntil: number,
-  holdBack: number,
-  partHoldBack: number,
+  canSkipUntil?: number,
+  holdBack?: number,
+  partHoldBack?: number,
 };
 
 class MediaPlaylist extends Playlist {
@@ -386,16 +386,16 @@ class MediaPlaylist extends Playlist {
 
 class Segment extends Data {
   uri: string;
-  mimeType: string;
+  mimeType?: string;
   data: any;
   duration: number;
   title?: string;
-  byterange: Byterange;
+  byterange?: Byterange;
   discontinuity?: boolean;
   mediaSequenceNumber: number;
   discontinuitySequence: number;
-  key?: Key;
-  map: MediaInitializationSection;
+  key?: Key | null;
+  map?: MediaInitializationSection | null;
   programDateTime?: Date;
   dateRange?: DateRange;
   markers: SpliceInfo[];
@@ -496,7 +496,7 @@ class PrefetchSegment extends Data {
 class RenditionReport {
   uri: string;
   lastMSN?: number;
-  lastPart: number;
+  lastPart?: number;
 
   constructor({
     uri, // required
