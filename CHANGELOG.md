@@ -9,7 +9,9 @@ Entries are derived from merged pull requests. Release dates are the npm publish
 Versions with no merged pull requests are omitted. Dependency updates are grouped as "Update dependencies".
 
 ## [Unreleased]
-
+### Fixed
+- `Segment.duration` is now optional in the TypeScript types ([#198])
+- Corrected defaults and missing properties in the README data format ([#198])
 ## [0.16.8] - 2026-12-30
 
 ### Added
@@ -656,3 +658,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#195]: https://github.com/kuu/hls-parser/pull/195
 [#196]: https://github.com/kuu/hls-parser/pull/196
 [#197]: https://github.com/kuu/hls-parser/pull/197
+[#198]: https://github.com/kuu/hls-parser/pull/198
