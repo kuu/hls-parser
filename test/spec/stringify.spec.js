@@ -366,3 +366,13 @@ http://example.com/2.ts`;
   t.is(HLS.stringify(playlist), text);
   t.notThrows(() => HLS.parse(HLS.stringify(playlist)));
 });
+
+test('stringify.dateRange.zeroDuration', t => {
+  const text = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-PROGRAM-DATE-TIME:2024-01-01T00:00:00.000Z
+#EXT-X-DATERANGE:ID="marker",START-DATE="2024-01-01T00:00:00.000Z",DURATION=0,PLANNED-DURATION=0
+#EXTINF:10,
+http://example.com/1.ts`;
+  t.is(HLS.stringify(HLS.parse(text)), text);
+});

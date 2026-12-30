@@ -451,10 +451,10 @@ function buildDateRange(dateRange: DateRange) {
   if (dateRange.end && !dateRange.endOnNext) {
     attrs.push(`END-DATE=${quoted(utils.formatDate(dateRange.end))}`);
   }
-  if (dateRange.duration) {
+  if (dateRange.duration !== undefined) {
     attrs.push(`DURATION=${dateRange.duration}`);
   }
-  if (dateRange.plannedDuration) {
+  if (dateRange.plannedDuration !== undefined) {
     attrs.push(`PLANNED-DURATION=${dateRange.plannedDuration}`);
   }
   if (dateRange.classId) {
