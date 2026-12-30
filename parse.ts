@@ -818,7 +818,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       }
       const segment = parseSegment(lines, line, segmentStart, index - 1, mediaSequence++, discontinuitySequence, params);
       if (segment) {
-        [discontinuitySequence, currentKey, currentMap] = addSegment(playlist, segment, discontinuitySequence, currentKey!, currentMap!);
+        [discontinuitySequence, currentKey, currentMap] = addSegment(playlist, segment, discontinuitySequence, currentKey, currentMap);
         if (!containsParts && segment.parts.length > 0) {
           containsParts = true;
         }
@@ -833,7 +833,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       if (parts.length > 0 && !playlist.endlist && !parts.at(-1)?.hint) {
         utils.INVALIDPLAYLIST('If the Playlist contains EXT-X-PART tags and does not contain an EXT-X-ENDLIST tag, the Playlist must contain an EXT-X-PRELOAD-HINT tag with a TYPE=PART attribute');
       }
-      addSegment(playlist, segment, discontinuitySequence, currentKey!, currentMap!);
+      addSegment(playlist, segment, discontinuitySequence, currentKey, currentMap);
       if (!containsParts && segment.parts.length > 0) {
         containsParts = true;
       }
@@ -846,7 +846,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
   return playlist;
 }
 
-function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequence: number, currentKey?: Key, currentMap?: MediaInitializationSection): [number, Key, MediaInitializationSection] {
+function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequence: number, currentKey: Key | null, currentMap: MediaInitializationSection | null): [number, Key | null, MediaInitializationSection | null] {
   const {discontinuity, key, map, byterange, uri} = segment;
   if (discontinuity) {
     segment.discontinuitySequence = discontinuitySequence + 1;
@@ -855,7 +855,7 @@ function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequ
     segment.key = currentKey;
   }
   if (!map) {
-    segment.map = currentMap!;
+    segment.map = currentMap;
   }
   if (byterange && byterange.offset === -1) {
     const {segments} = playlist;
@@ -886,7 +886,7 @@ function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequ
     }
   }
   playlist.segments.push(segment);
-  return [segment.discontinuitySequence, segment.key!, segment.map];
+  return [segment.discontinuitySequence, segment.key ?? null, segment.map ?? null];
 }
 
 function checkDateRange(segments: Segment[]) {
