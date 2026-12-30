@@ -8,11 +8,12 @@
   "scripts": {
     "lint": "xo",
     "type-check": "tsc --noEmit",
+    "type-check:optional": "tsc -p tsconfig.test-types.json",
     "audit": "npm audit --audit-level high",
     "build": "rm -fR ./dist; tsc ; webpack --mode development ; webpack --mode production",
     "perf": "node perf/run.js",
-    "test": "npm run lint && npm run build && npm run audit && ava --verbose && npm run perf",
-    "test-offline": "npm run lint && npm run build && ava --verbose && npm run perf"
+    "test": "npm run lint && npm run type-check:optional && npm run build && npm run audit && ava --verbose && npm run perf",
+    "test-offline": "npm run lint && npm run type-check:optional && npm run build && ava --verbose && npm run perf"
   },
   "repository": {
     "type": "git",
