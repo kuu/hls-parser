@@ -17,6 +17,7 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 
 ### Fixed
 - `stringify()` writes a hexadecimal `X-` attribute of `EXT-X-DATERANGE` as hexadecimal, and `parse()` keeps all digits of an odd-length hexadecimal value ([#191])
+- `stringify()` no longer reports a repeated `EXT-X-GAP`, `EXT-X-PREFETCH-DISCONTINUITY` or ad marker tag as redundant ([#195])
 
 ## [0.16.7] - 2026-12-19
 
@@ -643,3 +644,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#189]: https://github.com/kuu/hls-parser/pull/189
 [#190]: https://github.com/kuu/hls-parser/pull/190
 [#191]: https://github.com/kuu/hls-parser/pull/191
+[#195]: https://github.com/kuu/hls-parser/pull/195

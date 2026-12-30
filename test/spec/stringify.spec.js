@@ -376,3 +376,27 @@ test('stringify.dateRange.zeroDuration', t => {
 http://example.com/1.ts`;
   t.is(HLS.stringify(HLS.parse(text)), text);
 });
+
+for (const tag of [
+  '#EXT-OATCLS-SCTE35:/DAlAAAAAAAAAP/wFAUAAAABf+/+c2nALv4AUmXAAAAAAAAAlGQAWw==',
+  '#EXT-X-ASSET:CAID=0x0000000020FB6501',
+  '#EXT-X-SCTE35:CUE="/DAlAAAA"',
+  '#EXT-X-CUE:TYPE="SpliceOut"'
+]) {
+  test(`stringify.redundancy.allowsRepeatedMarker.${tag.split(':')[0]}`, t => {
+    const text = `#EXTM3U\n#EXT-X-TARGETDURATION:10\n${tag}\n#EXTINF:10,\n1.ts\n${tag}\n#EXTINF:10,\n2.ts`;
+    t.is(HLS.stringify(HLS.parse(text)), text);
+  });
+}
+
+test('stringify.redundancy.allowsRepeatedPrefetchDiscontinuity', t => {
+  const text = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXTINF:10,
+1.ts
+#EXT-X-PREFETCH-DISCONTINUITY
+#EXT-X-PREFETCH:2.ts
+#EXT-X-PREFETCH-DISCONTINUITY
+#EXT-X-PREFETCH:3.ts`;
+  t.is(HLS.stringify(HLS.parse(text)), text);
+});

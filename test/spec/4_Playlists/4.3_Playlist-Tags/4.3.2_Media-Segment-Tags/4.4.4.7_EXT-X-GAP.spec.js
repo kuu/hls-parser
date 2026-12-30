@@ -54,3 +54,19 @@ test('#EXT-X-TAG_03', t => {
   t.truthy(playlist.segments[0].gap);
   equalPlaylist(t, txt, HLS.stringify(playlist));
 });
+
+test('#EXT-X-TAG_04', t => {
+  const txt = `
+    #EXTM3U
+    #EXT-X-VERSION:8
+    #EXT-X-TARGETDURATION:5
+    #EXT-X-GAP
+    #EXTINF:4,
+    1.ts
+    #EXT-X-GAP
+    #EXTINF:4,
+    2.ts
+  `;
+  const playlist = HLS.parse(txt);
+  equalPlaylist(t, txt, HLS.stringify(playlist));
+});
