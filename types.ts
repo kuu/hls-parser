@@ -326,7 +326,7 @@ class MasterPlaylist extends Playlist {
 }
 
 type LowLatencyCompatibility = {
-  canBlockReload: boolean,
+  canBlockReload?: boolean,
   canSkipUntil?: number,
   holdBack?: number,
   partHoldBack?: number,
