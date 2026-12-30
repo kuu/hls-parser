@@ -10,6 +10,8 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 
 ## [Unreleased]
 
+## [0.16.8] - 2026-12-30
+
 ### Added
 - Performance regression test, run as part of `npm test` ([#188])
 - Add CHANGELOG.md following Keep a Changelog 1.1.0⁠ ([#189])
@@ -17,7 +19,11 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 
 ### Fixed
 - `stringify()` writes a hexadecimal `X-` attribute of `EXT-X-DATERANGE` as hexadecimal, and `parse()` keeps all digits of an odd-length hexadecimal value ([#191])
+- `stringify()` no longer writes `END-DATE` for an `EXT-X-DATERANGE` with `END-ON-NEXT=YES` ([#192])
+- `stringify()` writes a zero `DURATION` or `PLANNED-DURATION` of `EXT-X-DATERANGE` instead of dropping it ([#193])
 - `stringify()` no longer reports a repeated `EXT-X-GAP`, `EXT-X-PREFETCH-DISCONTINUITY` or ad marker tag as redundant ([#195])
+- Optional playlist properties are now optional in the TypeScript types, matching the documentation ([#196])
+- `LowLatencyCompatibility.canBlockReload` is now optional in the TypeScript types, with compile-time checks for optional and required fields ([#197])
 
 ## [0.16.7] - 2026-12-19
 
@@ -450,7 +456,8 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 - Use the `HLS` namespace instead of a class ([#5])
 - Stop using the WHATWG URL ([#12])
 
-[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.7...HEAD
+[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.8...HEAD
+[0.16.8]: https://www.npmjs.com/package/hls-parser/v/0.16.8
 [0.16.7]: https://www.npmjs.com/package/hls-parser/v/0.16.7
 [0.16.6]: https://www.npmjs.com/package/hls-parser/v/0.16.6
 [0.16.5]: https://www.npmjs.com/package/hls-parser/v/0.16.5
@@ -644,4 +651,8 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#189]: https://github.com/kuu/hls-parser/pull/189
 [#190]: https://github.com/kuu/hls-parser/pull/190
 [#191]: https://github.com/kuu/hls-parser/pull/191
+[#192]: https://github.com/kuu/hls-parser/pull/192
+[#193]: https://github.com/kuu/hls-parser/pull/193
 [#195]: https://github.com/kuu/hls-parser/pull/195
+[#196]: https://github.com/kuu/hls-parser/pull/196
+[#197]: https://github.com/kuu/hls-parser/pull/197
