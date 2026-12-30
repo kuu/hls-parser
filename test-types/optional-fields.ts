@@ -44,6 +44,8 @@ export type Optional = AllTrue<{
   'LowLatency.partHoldBack': IsOptional<LowLatency, 'partHoldBack'>;
   // Segment
   'Segment.mimeType': IsOptional<Segment, 'mimeType'>;
+  // Absent for a segment that only holds an EXT-X-PRELOAD-HINT
+  'Segment.duration': IsOptional<Segment, 'duration'>;
   'Segment.byterange': IsOptional<Segment, 'byterange'>;
   'Segment.key': IsOptional<Segment, 'key'>;
   'Segment.map': IsOptional<Segment, 'map'>;
