@@ -388,7 +388,7 @@ class Segment extends Data {
   uri: string;
   mimeType?: string;
   data: any;
-  duration: number;
+  duration?: number;
   title?: string;
   byterange?: Byterange;
   discontinuity?: boolean;
