@@ -11,7 +11,7 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 ## [Unreleased]
 
 ### Fixed
-- `stringify()` writes a hinted `EXT-X-MAP` (`EXT-X-PRELOAD-HINT` with `TYPE=MAP`) as `EXT-X-PRELOAD-HINT` instead of an `EXT-X-MAP` with an invalid byte range
+- `stringify()` writes a hinted `EXT-X-MAP` (`EXT-X-PRELOAD-HINT` with `TYPE=MAP`) as `EXT-X-PRELOAD-HINT` instead of an `EXT-X-MAP` with an invalid byte range ([#200])
 
 ## [0.16.9] - 2026-12-31
 ### Fixed
@@ -667,3 +667,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#197]: https://github.com/kuu/hls-parser/pull/197
 [#198]: https://github.com/kuu/hls-parser/pull/198
 [#199]: https://github.com/kuu/hls-parser/pull/199
+[#200]: https://github.com/kuu/hls-parser/pull/200
