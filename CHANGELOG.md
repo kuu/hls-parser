@@ -9,7 +9,9 @@ Entries are derived from merged pull requests. Release dates are the npm publish
 Versions with no merged pull requests are omitted. Dependency updates are grouped as "Update dependencies".
 
 ## [Unreleased]
+## [0.16.9] - 2026-12-31
 ### Fixed
+- `stringify()` no longer garbles multi-byte characters (e.g. `é`, `日本語`) in `EXTINF` titles. Write the output as UTF-8 ([#199])
 - `Segment.duration` is now optional in the TypeScript types ([#198])
 - Corrected defaults and missing properties in the README data format ([#198])
 ## [0.16.8] - 2026-12-30
@@ -458,7 +460,8 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 - Use the `HLS` namespace instead of a class ([#5])
 - Stop using the WHATWG URL ([#12])
 
-[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.8...HEAD
+[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.9...HEAD
+[0.16.9]: https://www.npmjs.com/package/hls-parser/v/0.16.9
 [0.16.8]: https://www.npmjs.com/package/hls-parser/v/0.16.8
 [0.16.7]: https://www.npmjs.com/package/hls-parser/v/0.16.7
 [0.16.6]: https://www.npmjs.com/package/hls-parser/v/0.16.6
@@ -659,3 +662,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#196]: https://github.com/kuu/hls-parser/pull/196
 [#197]: https://github.com/kuu/hls-parser/pull/197
 [#198]: https://github.com/kuu/hls-parser/pull/198
+[#199]: https://github.com/kuu/hls-parser/pull/199
