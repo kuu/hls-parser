@@ -291,6 +291,29 @@ test('stringify.postProcess.segment.writeThenRepeat', t => {
   };
   t.throws(() => HLS.stringify(obj, {segmentProcessor}), {message: /Redundant item/});
 });
+
+test('stringify.segment.title.nonAscii', t => {
+  const m3u8 = [
+    '#EXTM3U',
+    '#EXT-X-TARGETDURATION:10',
+    '#EXT-X-PROGRAM-DATE-TIME:2014-03-05T11:14:00.000Z',
+    '#EXT-X-DATERANGE:ID="1",START-DATE="2014-03-05T11:14:00.000Z",X-NAME="Café"',
+    '#EXTINF:10,Café',
+    'http://example.com/1',
+    '#EXTINF:10,日本語 🎬',
+    'http://example.com/2'
+  ].join('\n');
+  const obj = HLS.parse(m3u8);
+  t.is(HLS.stringify(obj), m3u8);
+  t.is(HLS.parse(HLS.stringify(obj)).segments[1].title, '日本語 🎬');
+});
+
+test('stringify.segment.title.decodedFromBytes', t => {
+  const obj = HLS.parse('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,Caf\u00C3\u00A9\nhttp://example.com/1');
+  t.is(obj.segments[0].title, 'Café');
+  t.is(HLS.stringify(obj), '#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,Café\nhttp://example.com/1');
+});
+
 const MEDIA = '#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXT-X-KEY:METHOD=AES-128,URI="https://good.example/key"\n#EXTINF:10,title\nsegment.ts\n#EXT-X-ENDLIST';
 const MASTER = '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="en",URI="en.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1000,AUDIO="aud"\nv.m3u8';
 const INJECTED = 'x\r\n#EXT-X-KEY:METHOD=AES-128,URI="https://attacker.example/key"';
