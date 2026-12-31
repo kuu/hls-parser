@@ -396,7 +396,7 @@ function buildSegment(lines: LineArray, segment: Segment, lastKey: string, lastM
       lastKey = line;
     }
   }
-  if (segment.map) {
+  if (segment.map && !segment.map.hint) {
     const line = buildMap(segment.map);
     if (line !== lastMap) {
       lines.push(line);
@@ -414,6 +414,13 @@ function buildSegment(lines: LineArray, segment: Segment, lastKey: string, lastM
   }
   if (segment.parts.length > 0) {
     hint = buildParts(lines, segment.parts);
+  }
+  if (segment.map?.hint) {
+    const line = buildPreloadHint('MAP', segment.map);
+    if (line !== lastMap) {
+      lines.push(line);
+      lastMap = line;
+    }
   }
   if (hint) {
     return [lastKey, lastMap];
@@ -504,16 +511,7 @@ function buildParts(lines: LineArray, parts: PartialSegment[]) {
   let hint = false;
   for (const part of parts) {
     if (part.hint) {
-      const params: string[] = [];
-      params.push('TYPE=PART', `URI=${quoted(part.uri)}`);
-      if (part.byterange) {
-        const {offset, length} = part.byterange;
-        params.push(`BYTERANGE-START=${offset}`);
-        if (length) {
-          params.push(`BYTERANGE-LENGTH=${length}`);
-        }
-      }
-      lines.push(`#EXT-X-PRELOAD-HINT:${params.join(',')}`);
+      lines.push(buildPreloadHint('PART', part));
       hint = true;
     } else {
       const params: string[] = [];
@@ -531,6 +529,18 @@ function buildParts(lines: LineArray, parts: PartialSegment[]) {
     }
   }
   return hint;
+}
+
+function buildPreloadHint(type: 'PART' | 'MAP', {uri, byterange}: PartialSegment | MediaInitializationSection) {
+  const params = [`TYPE=${type}`, `URI=${quoted(uri)}`];
+  if (byterange) {
+    const {offset, length} = byterange;
+    params.push(`BYTERANGE-START=${offset}`);
+    if (length) {
+      params.push(`BYTERANGE-LENGTH=${length}`);
+    }
+  }
+  return `#EXT-X-PRELOAD-HINT:${params.join(',')}`;
 }
 
 function buildDefines(define: Record<string, string>) {
