@@ -9,7 +9,7 @@ const process = require('node:process');
 const HLS = require(path.resolve(process.argv[2]));
 
 const SEGMENTS = 20_000;
-const VARIANTS = 2000;
+const VARIANTS = 20_000;
 
 function mediaPlaylist() {
   const lines = ['#EXTM3U', '#EXT-X-VERSION:6', '#EXT-X-TARGETDURATION:6', '#EXT-X-MEDIA-SEQUENCE:0'];
@@ -28,10 +28,14 @@ function mediaPlaylist() {
 }
 
 function masterPlaylist() {
-  const lines = ['#EXTM3U'];
+  const lines = [
+    '#EXTM3U',
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="en",LANGUAGE="en",URI="audio-en.m3u8"',
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="fr",LANGUAGE="fr",URI="audio-fr.m3u8"'
+  ];
   for (let i = 0; i < VARIANTS; i++) {
     lines.push(
-      `#EXT-X-STREAM-INF:BANDWIDTH=${100_000 + i},CODECS="avc1.4d401f,mp4a.40.2",RESOLUTION=1280x720`,
+      `#EXT-X-STREAM-INF:BANDWIDTH=${100_000 + i},CODECS="avc1.4d401f,mp4a.40.2",RESOLUTION=1280x720,AUDIO="aud"`,
       `variant-${i}.m3u8`
     );
   }

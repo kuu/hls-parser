@@ -9,9 +9,11 @@ Entries are derived from merged pull requests. Release dates are the npm publish
 Versions with no merged pull requests are omitted. Dependency updates are grouped as "Update dependencies".
 
 ## [Unreleased]
+## [0.16.10] - 2027-01-01
 
 ### Fixed
 - `stringify()` writes a hinted `EXT-X-MAP` (`EXT-X-PRELOAD-HINT` with `TYPE=MAP`) as `EXT-X-PRELOAD-HINT` instead of an `EXT-X-MAP` with an invalid byte range ([#200])
+- `parse()` is much faster on master playlists with many variants (e.g. 32,000 variants: about 12 s before, about 40 ms now) ([#202])
 
 ## [0.16.9] - 2026-12-31
 ### Fixed
@@ -464,7 +466,8 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 - Use the `HLS` namespace instead of a class ([#5])
 - Stop using the WHATWG URL ([#12])
 
-[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.9...HEAD
+[Unreleased]: https://github.com/kuu/hls-parser/compare/v0.16.10...HEAD
+[0.16.10]: https://www.npmjs.com/package/hls-parser/v/0.16.10
 [0.16.9]: https://www.npmjs.com/package/hls-parser/v/0.16.9
 [0.16.8]: https://www.npmjs.com/package/hls-parser/v/0.16.8
 [0.16.7]: https://www.npmjs.com/package/hls-parser/v/0.16.7
@@ -668,3 +671,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#198]: https://github.com/kuu/hls-parser/pull/198
 [#199]: https://github.com/kuu/hls-parser/pull/199
 [#200]: https://github.com/kuu/hls-parser/pull/200
+[#202]: https://github.com/kuu/hls-parser/pull/202
