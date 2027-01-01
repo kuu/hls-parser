@@ -13,6 +13,7 @@ test('stringify.clonedThroughJson', t => {
 http://example.com/1.ts`;
   // Cloning through JSON turns Date objects into ISO strings and the
   // key IV (a Uint8Array) into a plain object; stringify must cope.
+  // eslint-disable-next-line unicorn/prefer-structured-clone -- JSON cloning is the point of this test
   const cloned = JSON.parse(JSON.stringify(HLS.parse(text)));
   const result = HLS.stringify(cloned);
   t.is(result, HLS.stringify(HLS.parse(text)));
