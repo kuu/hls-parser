@@ -1,4 +1,3 @@
-
 type Options = {
   strictMode?: boolean,
   allowClosedCaptionsNone?: boolean,
@@ -74,6 +73,10 @@ function hexToByteSequence(str: string): Uint8Array {
   if (str.startsWith('0x') || str.startsWith('0X')) {
     str = str.slice(2);
   }
+  if (str.length % 2 === 1) {
+    // The leading zero was left out: 0xFFF is 0x0FFF
+    str = `0${str}`;
+  }
   const numArray = new Uint8Array(str.length / 2);
   for (let i = 0; i < str.length; i += 2) {
     numArray[i / 2] = Number.parseInt(str.slice(i, i + 2), 16);
@@ -81,13 +84,25 @@ function hexToByteSequence(str: string): Uint8Array {
   return numArray;
 }
 
-function byteSequenceToHex(sequence: ArrayBuffer, start = 0, end = sequence.byteLength) {
+function byteSequenceToHex(sequence: ArrayBuffer | Uint8Array | Record<string, number>, start = 0, end?: number) {
+  // A playlist cloned through JSON turns a Uint8Array into a plain object
+  // such as {0: 1, 1: 2}; accept that form as well as the original types.
+  const bytes: ArrayLike<number> = sequence instanceof Uint8Array
+    ? sequence
+    : sequence instanceof ArrayBuffer
+      ? new Uint8Array(sequence)
+      : Object.keys(sequence)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((key) => sequence[key]);
+  if (end === undefined) {
+    end = bytes.length;
+  }
   if (end <= start) {
     THROW(new Error(`end must be larger than start : start=${start}, end=${end}`));
   }
   const array: string[] = [];
   for (let i = start; i < end; i++) {
-    array.push(`0${(sequence[i] & 0xFF).toString(16).toUpperCase()}`.slice(-2));
+    array.push(`0${(bytes[i] & 0xFF).toString(16).toUpperCase()}`.slice(-2));
   }
   return `0x${array.join('')}`;
 }
@@ -178,7 +193,11 @@ function camelify(str: string) {
   return array.join('');
 }
 
-function formatDate(date: Date) {
+function formatDate(date: Date | string) {
+  // A playlist cloned through JSON turns Date objects into ISO strings.
+  if (typeof date === 'string') {
+    date = new Date(date);
+  }
   const YYYY = date.getUTCFullYear();
   const MM = ('0' + (date.getUTCMonth() + 1)).slice(-2);
   const DD = ('0' + date.getUTCDate()).slice(-2);
