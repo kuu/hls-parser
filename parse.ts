@@ -262,6 +262,7 @@ function parseTagParam(name: string, param): TagParam {
     case 'EXT-X-RENDITION-REPORT':
     case 'EXT-X-SKIP':
     case 'EXT-X-DEFINE':
+    case 'EXT-X-CONTENT-STEERING':
       return [null, parseAttributeList(param)];
     case 'EXTINF':
       return [parseEXTINF(param), null];
@@ -347,7 +348,7 @@ function matchTypes(attrs, variant, params) {
   }
 }
 
-function parseVariant(lines, variantAttrs, uri: string, iFrameOnly: boolean, params: Record<string, any>): Variant {
+function parseVariant(mediaLines, variantAttrs, uri: string, iFrameOnly: boolean, params: Record<string, any>): Variant {
   const variant = new Variant({
     uri,
     bandwidth: variantAttrs['BANDWIDTH'],
@@ -360,10 +361,10 @@ function parseVariant(lines, variantAttrs, uri: string, iFrameOnly: boolean, par
     allowedCpc: variantAttrs['ALLOWED-CPC'],
     videoRange: variantAttrs['VIDEO-RANGE'],
     stableVariantId: variantAttrs['STABLE-VARIANT-ID'],
-    pathwayId: variantAttrs['STABLE-PATHWAY-ID'],
+    pathwayId: variantAttrs['PATHWAY-ID'],
     programId: variantAttrs['PROGRAM-ID']
   });
-  for (const line of lines) {
+  for (const line of mediaLines) {
     if (line.name === 'EXT-X-MEDIA') {
       const renditionAttrs = line.attributes;
       const renditionType = renditionAttrs['TYPE'];
@@ -422,11 +423,13 @@ function sameKey(key1: Key, key2: Key): boolean {
 function parseMasterPlaylist(lines: Line[], params: Record<string, any>): MasterPlaylist {
   const playlist = new MasterPlaylist();
   let variantIsScored = false;
+  // Collect EXT-X-MEDIA tags once so that each variant doesn't rescan every line.
+  const mediaLines = lines.filter(line => (line as Tag).name === 'EXT-X-MEDIA');
   for (const [index, line] of lines.entries()) {
     const {name, value, attributes} = mapTo<Tag>(line);
     if (name === 'EXT-X-VERSION') {
       playlist.version = value;
-    } else if (name === 'EXT-X-CONTENT-STEERING-SERVER') {
+    } else if (name === 'EXT-X-CONTENT-STEERING') {
       const contentSteering = new ContentSteering({
         serverUri: attributes['SERVER-URI'],
         pathwayId: attributes['PATHWAY-ID']
@@ -437,7 +440,7 @@ function parseMasterPlaylist(lines: Line[], params: Record<string, any>): Master
       if (typeof uri !== 'string' || uri.startsWith('#EXT')) {
         utils.INVALIDPLAYLIST('EXT-X-STREAM-INF must be followed by a URI line');
       }
-      const variant = parseVariant(lines, attributes, uri as string, false, params);
+      const variant = parseVariant(mediaLines, attributes, uri as string, false, params);
       if (variant) {
         if (typeof variant.score === 'number') {
           variantIsScored = true;
@@ -448,7 +451,7 @@ function parseMasterPlaylist(lines: Line[], params: Record<string, any>): Master
         playlist.variants.push(variant);
       }
     } else if (name === 'EXT-X-I-FRAME-STREAM-INF') {
-      const variant = parseVariant(lines, attributes, attributes.URI, true, params);
+      const variant = parseVariant(mediaLines, attributes, attributes.URI, true, params);
       if (variant) {
         playlist.variants.push(variant);
       }
@@ -817,7 +820,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       }
       const segment = parseSegment(lines, line, segmentStart, index - 1, mediaSequence++, discontinuitySequence, params);
       if (segment) {
-        [discontinuitySequence, currentKey, currentMap] = addSegment(playlist, segment, discontinuitySequence, currentKey!, currentMap!);
+        [discontinuitySequence, currentKey, currentMap] = addSegment(playlist, segment, discontinuitySequence, currentKey, currentMap);
         if (!containsParts && segment.parts.length > 0) {
           containsParts = true;
         }
@@ -832,7 +835,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       if (parts.length > 0 && !playlist.endlist && !parts.at(-1)?.hint) {
         utils.INVALIDPLAYLIST('If the Playlist contains EXT-X-PART tags and does not contain an EXT-X-ENDLIST tag, the Playlist must contain an EXT-X-PRELOAD-HINT tag with a TYPE=PART attribute');
       }
-      addSegment(playlist, segment, discontinuitySequence, currentKey!, currentMap!);
+      addSegment(playlist, segment, discontinuitySequence, currentKey, currentMap);
       if (!containsParts && segment.parts.length > 0) {
         containsParts = true;
       }
@@ -845,7 +848,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
   return playlist;
 }
 
-function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequence: number, currentKey?: Key, currentMap?: MediaInitializationSection): [number, Key, MediaInitializationSection] {
+function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequence: number, currentKey: Key | null, currentMap: MediaInitializationSection | null): [number, Key | null, MediaInitializationSection | null] {
   const {discontinuity, key, map, byterange, uri} = segment;
   if (discontinuity) {
     segment.discontinuitySequence = discontinuitySequence + 1;
@@ -854,7 +857,7 @@ function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequ
     segment.key = currentKey;
   }
   if (!map) {
-    segment.map = currentMap!;
+    segment.map = currentMap;
   }
   if (byterange && byterange.offset === -1) {
     const {segments} = playlist;
@@ -869,8 +872,23 @@ function addSegment(playlist: MediaPlaylist, segment: Segment, discontinuitySequ
       utils.INVALIDPLAYLIST('If offset of EXT-X-BYTERANGE is not present, a previous Media Segment MUST appear in the Playlist file');
     }
   }
+  if (segment.parts) {
+    let prevPart;
+    for (const part of segment.parts) {
+      if (part.byterange && part.byterange.offset === -1) {
+        if (prevPart && prevPart.byterange && prevPart.uri === part.uri) {
+          part.byterange.offset = prevPart.byterange.offset + prevPart.byterange.length;
+        } else {
+          utils.INVALIDPLAYLIST('If offset of BYTERANGE of EXT-X-PART is not present, a previous Part of the same Parent Segment MUST be a sub-range of the same media resource');
+        }
+      }
+      if (!part.hint) {
+        prevPart = part;
+      }
+    }
+  }
   playlist.segments.push(segment);
-  return [segment.discontinuitySequence, segment.key!, segment.map];
+  return [segment.discontinuitySequence, segment.key ?? null, segment.map ?? null];
 }
 
 function checkDateRange(segments: Segment[]) {

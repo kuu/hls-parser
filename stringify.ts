@@ -19,9 +19,13 @@ const ALLOW_REDUNDANCY = [
   '#EXTINF',
   '#EXT-X-BYTERANGE',
   '#EXT-X-DISCONTINUITY',
+  '#EXT-X-PREFETCH-DISCONTINUITY',
+  '#EXT-X-GAP',
   '#EXT-X-STREAM-INF',
-  '#EXT-X-CUE-OUT',
-  '#EXT-X-CUE-IN',
+  '#EXT-X-CUE',
+  '#EXT-OATCLS-SCTE35',
+  '#EXT-X-ASSET',
+  '#EXT-X-SCTE35',
   '#EXT-X-KEY',
   '#EXT-X-MAP'
 ];
@@ -30,6 +34,15 @@ const SKIP_IF_REDUNDANT = [
   '#EXT-X-MEDIA'
 ];
 
+const LINE_BREAK = /[\r\n]/;
+// To prevent a quote between quotes
+function quoted(value: string | number) {
+  const str = String(value);
+  if (str.includes('"')) {
+    throw new Error(`Invalid Playlist : Double quote detected in a quoted-string (${JSON.stringify(str)})`);
+  }
+  return `"${str}"`;
+}
 class LineArray extends Array<string> {
   baseUri?: string;
   // Lines that went through the redundancy check. Used as a fast pre-filter so that
@@ -77,6 +90,12 @@ class LineArray extends Array<string> {
   }
 
   override join(separator: string | undefined = ','): string {
+    // To prevent CRLF injection
+    for (const line of this) {
+      if (typeof line === 'string' && LINE_BREAK.test(line)) {
+        throw new Error(`Invalid Playlist : Line break detected in a line (${JSON.stringify(line)})`);
+      }
+    }
     for (let i = this.length - 1; i >= 0; i--) {
       if (!this[i]) {
         this.splice(i, 1);
@@ -125,22 +144,22 @@ function buildMasterPlaylist(lines: LineArray, playlist: MasterPlaylist, postPro
 }
 
 function buildContentSteeringServer(contentSteering: ContentSteering) {
-  const attrs = [
-    `SERVER-URI="${contentSteering.serverUri}"`,
-    `PATHWAY-ID="${contentSteering.pathwayId}"`
-  ];
+  const attrs = [`SERVER-URI=${quoted(contentSteering.serverUri)}`];
+  if (contentSteering.pathwayId) {
+    attrs.push(`PATHWAY-ID=${quoted(contentSteering.pathwayId)}`);
+  }
   return `#EXT-X-CONTENT-STEERING:${attrs.join(',')}`;
 }
 
 function buildSessionData(sessionData: SessionData) {
-  const attrs = [`DATA-ID="${sessionData.id}"`];
+  const attrs = [`DATA-ID=${quoted(sessionData.id)}`];
   if (sessionData.language) {
-    attrs.push(`LANGUAGE="${sessionData.language}"`);
+    attrs.push(`LANGUAGE=${quoted(sessionData.language)}`);
   }
   if (sessionData.value) {
-    attrs.push(`VALUE="${sessionData.value}"`);
+    attrs.push(`VALUE=${quoted(sessionData.value)}`);
   } else if (sessionData.uri) {
-    attrs.push(`URI="${sessionData.uri}"`);
+    attrs.push(`URI=${quoted(sessionData.uri)}`);
   }
   return `#EXT-X-SESSION-DATA:${attrs.join(',')}`;
 }
@@ -149,7 +168,7 @@ function buildKey(key: Key, isSessionKey?: boolean) {
   const name = isSessionKey ? '#EXT-X-SESSION-KEY' : '#EXT-X-KEY';
   const attrs = [`METHOD=${key.method}`];
   if (key.uri) {
-    attrs.push(`URI="${key.uri}"`);
+    attrs.push(`URI=${quoted(key.uri)}`);
   }
   if (key.iv) {
     if (key.iv.byteLength !== 16) {
@@ -158,10 +177,10 @@ function buildKey(key: Key, isSessionKey?: boolean) {
     attrs.push(`IV=${utils.byteSequenceToHex(key.iv)}`);
   }
   if (key.format) {
-    attrs.push(`KEYFORMAT="${key.format}"`);
+    attrs.push(`KEYFORMAT=${quoted(key.format)}`);
   }
   if (key.formatVersion) {
-    attrs.push(`KEYFORMATVERSIONS="${key.formatVersion}"`);
+    attrs.push(`KEYFORMATVERSIONS=${quoted(key.formatVersion)}`);
   }
   return `${name}:${attrs.join(',')}`;
 }
@@ -173,10 +192,10 @@ function buildVariant(lines: LineArray, variant: Variant) {
     attrs.push(`AVERAGE-BANDWIDTH=${variant.averageBandwidth}`);
   }
   if (variant.isIFrameOnly) {
-    attrs.push(`URI="${variant.uri}"`);
+    attrs.push(`URI=${quoted(variant.uri)}`);
   }
   if (variant.codecs) {
-    attrs.push(`CODECS="${variant.codecs}"`);
+    attrs.push(`CODECS=${quoted(variant.codecs)}`);
   }
   if (variant.resolution) {
     attrs.push(`RESOLUTION=${variant.resolution.width}x${variant.resolution.height}`);
@@ -188,19 +207,19 @@ function buildVariant(lines: LineArray, variant: Variant) {
     attrs.push(`HDCP-LEVEL=${variant.hdcpLevel}`);
   }
   if (variant.audio.length > 0) {
-    attrs.push(`AUDIO="${variant.audio[0].groupId}"`);
+    attrs.push(`AUDIO=${quoted(variant.audio[0].groupId)}`);
     for (const rendition of variant.audio) {
       lines.push(buildRendition(rendition));
     }
   }
   if (variant.video.length > 0) {
-    attrs.push(`VIDEO="${variant.video[0].groupId}"`);
+    attrs.push(`VIDEO=${quoted(variant.video[0].groupId)}`);
     for (const rendition of variant.video) {
       lines.push(buildRendition(rendition));
     }
   }
   if (variant.subtitles.length > 0) {
-    attrs.push(`SUBTITLES="${variant.subtitles[0].groupId}"`);
+    attrs.push(`SUBTITLES=${quoted(variant.subtitles[0].groupId)}`);
     for (const rendition of variant.subtitles) {
       lines.push(buildRendition(rendition));
     }
@@ -208,7 +227,7 @@ function buildVariant(lines: LineArray, variant: Variant) {
   if (utils.getOptions().allowClosedCaptionsNone && variant.closedCaptions.length === 0) {
     attrs.push(`CLOSED-CAPTIONS=NONE`);
   } else if (variant.closedCaptions.length > 0) {
-    attrs.push(`CLOSED-CAPTIONS="${variant.closedCaptions[0].groupId}"`);
+    attrs.push(`CLOSED-CAPTIONS=${quoted(variant.closedCaptions[0].groupId)}`);
     for (const rendition of variant.closedCaptions) {
       lines.push((buildRendition(rendition)));
     }
@@ -221,16 +240,16 @@ function buildVariant(lines: LineArray, variant: Variant) {
     for (const {format, cpcList} of variant.allowedCpc) {
       list.push(`${format}:${cpcList.join('/')}`);
     }
-    attrs.push(`ALLOWED-CPC="${list.join(',')}"`);
+    attrs.push(`ALLOWED-CPC=${quoted(list.join(','))}`);
   }
   if (variant.videoRange) {
     attrs.push(`VIDEO-RANGE=${variant.videoRange}`);
   }
   if (variant.stableVariantId) {
-    attrs.push(`STABLE-VARIANT-ID="${variant.stableVariantId}"`);
+    attrs.push(`STABLE-VARIANT-ID=${quoted(variant.stableVariantId)}`);
   }
   if (variant.pathwayId) {
-    attrs.push(`PATHWAY-ID="${variant.pathwayId}"`);
+    attrs.push(`PATHWAY-ID=${quoted(variant.pathwayId)}`);
   }
   if (variant.programId) {
     attrs.push(`PROGRAM-ID=${variant.programId}`);
@@ -244,8 +263,8 @@ function buildVariant(lines: LineArray, variant: Variant) {
 function buildRendition(rendition: Rendition) {
   const attrs = [
     `TYPE=${rendition.type}`,
-    `GROUP-ID="${rendition.groupId}"`,
-    `NAME="${rendition.name}"`
+    `GROUP-ID=${quoted(rendition.groupId)}`,
+    `NAME=${quoted(rendition.name)}`
   ];
   if (rendition.isDefault !== undefined) {
     attrs.push(`DEFAULT=${rendition.isDefault ? 'YES' : 'NO'}`);
@@ -257,22 +276,22 @@ function buildRendition(rendition: Rendition) {
     attrs.push(`FORCED=${rendition.forced ? 'YES' : 'NO'}`);
   }
   if (rendition.language) {
-    attrs.push(`LANGUAGE="${rendition.language}"`);
+    attrs.push(`LANGUAGE=${quoted(rendition.language)}`);
   }
   if (rendition.assocLanguage) {
-    attrs.push(`ASSOC-LANGUAGE="${rendition.assocLanguage}"`);
+    attrs.push(`ASSOC-LANGUAGE=${quoted(rendition.assocLanguage)}`);
   }
   if (rendition.instreamId) {
-    attrs.push(`INSTREAM-ID="${rendition.instreamId}"`);
+    attrs.push(`INSTREAM-ID=${quoted(rendition.instreamId)}`);
   }
   if (rendition.characteristics) {
-    attrs.push(`CHARACTERISTICS="${rendition.characteristics}"`);
+    attrs.push(`CHARACTERISTICS=${quoted(rendition.characteristics)}`);
   }
   if (rendition.channels) {
-    attrs.push(`CHANNELS="${rendition.channels}"`);
+    attrs.push(`CHANNELS=${quoted(rendition.channels)}`);
   }
   if (rendition.uri) {
-    attrs.push(`URI="${rendition.uri}"`);
+    attrs.push(`URI=${quoted(rendition.uri)}`);
   }
   return `#EXT-X-MEDIA:${attrs.join(',')}`;
 }
@@ -352,7 +371,7 @@ function buildMediaPlaylist(lines: LineArray, playlist: MediaPlaylist, postProce
   }
   for (const report of playlist.renditionReports) {
     const params: string[] = [];
-    params.push(`URI="${report.uri}"`, `LAST-MSN=${report.lastMSN}`);
+    params.push(`URI=${quoted(report.uri)}`, `LAST-MSN=${report.lastMSN}`);
     if (report.lastPart !== undefined) {
       params.push(`LAST-PART=${report.lastPart}`);
     }
@@ -377,7 +396,7 @@ function buildSegment(lines: LineArray, segment: Segment, lastKey: string, lastM
       lastKey = line;
     }
   }
-  if (segment.map) {
+  if (segment.map && !segment.map.hint) {
     const line = buildMap(segment.map);
     if (line !== lastMap) {
       lines.push(line);
@@ -396,12 +415,19 @@ function buildSegment(lines: LineArray, segment: Segment, lastKey: string, lastM
   if (segment.parts.length > 0) {
     hint = buildParts(lines, segment.parts);
   }
+  if (segment.map?.hint) {
+    const line = buildPreloadHint('MAP', segment.map);
+    if (line !== lastMap) {
+      lines.push(line);
+      lastMap = line;
+    }
+  }
   if (hint) {
     return [lastKey, lastMap];
   }
   if (typeof segment.duration === 'number' && !Number.isNaN(segment.duration)) {
     const duration = version < 3 ? Math.round(segment.duration) : buildDecimalFloatingNumber(segment.duration, getNumberOfDecimalPlaces(segment.duration));
-    lines.push(`#EXTINF:${duration},${unescape(encodeURIComponent(segment.title || ''))}`);
+    lines.push(`#EXTINF:${duration},${segment.title || ''}`);
   }
   if (segment.byterange) {
     lines.push(`#EXT-X-BYTERANGE:${buildByteRange(segment.byterange)}`);
@@ -411,9 +437,9 @@ function buildSegment(lines: LineArray, segment: Segment, lastKey: string, lastM
 }
 
 function buildMap(map: MediaInitializationSection) {
-  const attrs = [`URI="${map.uri}"`];
+  const attrs = [`URI=${quoted(map.uri)}`];
   if (map.byterange) {
-    attrs.push(`BYTERANGE="${buildByteRange(map.byterange)}"`);
+    attrs.push(`BYTERANGE=${quoted(buildByteRange(map.byterange))}`);
   }
   return `#EXT-X-MAP:${attrs.join(',')}`;
 }
@@ -424,25 +450,26 @@ function buildByteRange({offset, length}: Byterange) {
 
 function buildDateRange(dateRange: DateRange) {
   const attrs = [
-    `ID="${dateRange.id}"`
+    `ID=${quoted(dateRange.id)}`
   ];
   if (dateRange.start) {
-    attrs.push(`START-DATE="${utils.formatDate(dateRange.start)}"`);
+    attrs.push(`START-DATE=${quoted(utils.formatDate(dateRange.start))}`);
   }
   if (dateRange.cue) {
-    attrs.push(`CUE="${dateRange.cue}"`);
+    attrs.push(`CUE=${quoted(dateRange.cue)}`);
   }
-  if (dateRange.end) {
-    attrs.push(`END-DATE="${utils.formatDate(dateRange.end)}"`);
+  // END-DATE must not be used with END-ON-NEXT=YES (parse() works out the end of such a range)
+  if (dateRange.end && !dateRange.endOnNext) {
+    attrs.push(`END-DATE=${quoted(utils.formatDate(dateRange.end))}`);
   }
-  if (dateRange.duration) {
+  if (dateRange.duration !== undefined) {
     attrs.push(`DURATION=${dateRange.duration}`);
   }
-  if (dateRange.plannedDuration) {
+  if (dateRange.plannedDuration !== undefined) {
     attrs.push(`PLANNED-DURATION=${dateRange.plannedDuration}`);
   }
   if (dateRange.classId) {
-    attrs.push(`CLASS="${dateRange.classId}"`);
+    attrs.push(`CLASS=${quoted(dateRange.classId)}`);
   }
   if (dateRange.endOnNext) {
     attrs.push(`END-ON-NEXT=YES`);
@@ -451,8 +478,10 @@ function buildDateRange(dateRange: DateRange) {
     if (key.startsWith('X-')) {
       if (typeof dateRange.attributes[key] === 'number') {
         attrs.push(`${key}=${dateRange.attributes[key]}`);
+      } else if (dateRange.attributes[key] instanceof Uint8Array) {
+        attrs.push(`${key}=${utils.byteSequenceToHex(dateRange.attributes[key])}`);
       } else {
-        attrs.push(`${key}="${dateRange.attributes[key]}"`);
+        attrs.push(`${key}=${quoted(dateRange.attributes[key])}`);
       }
     } else if (key.startsWith('SCTE35-')) {
       attrs.push(`${key}=${utils.byteSequenceToHex(dateRange.attributes[key])}`);
@@ -482,22 +511,13 @@ function buildParts(lines: LineArray, parts: PartialSegment[]) {
   let hint = false;
   for (const part of parts) {
     if (part.hint) {
-      const params: string[] = [];
-      params.push('TYPE=PART', `URI="${part.uri}"`);
-      if (part.byterange) {
-        const {offset, length} = part.byterange;
-        params.push(`BYTERANGE-START=${offset}`);
-        if (length) {
-          params.push(`BYTERANGE-LENGTH=${length}`);
-        }
-      }
-      lines.push(`#EXT-X-PRELOAD-HINT:${params.join(',')}`);
+      lines.push(buildPreloadHint('PART', part));
       hint = true;
     } else {
       const params: string[] = [];
-      params.push(`DURATION=${part.duration}`, `URI="${part.uri}"`);
+      params.push(`DURATION=${part.duration}`, `URI=${quoted(part.uri)}`);
       if (part.byterange) {
-        params.push(`BYTERANGE=${buildByteRange(part.byterange)}`);
+        params.push(`BYTERANGE=${quoted(buildByteRange(part.byterange))}`);
       }
       if (part.independent) {
         params.push('INDEPENDENT=YES');
@@ -511,10 +531,22 @@ function buildParts(lines: LineArray, parts: PartialSegment[]) {
   return hint;
 }
 
+function buildPreloadHint(type: 'PART' | 'MAP', {uri, byterange}: PartialSegment | MediaInitializationSection) {
+  const params = [`TYPE=${type}`, `URI=${quoted(uri)}`];
+  if (byterange) {
+    const {offset, length} = byterange;
+    params.push(`BYTERANGE-START=${offset}`);
+    if (length) {
+      params.push(`BYTERANGE-LENGTH=${length}`);
+    }
+  }
+  return `#EXT-X-PRELOAD-HINT:${params.join(',')}`;
+}
+
 function buildDefines(define: Record<string, string>) {
   const attrs: string[] = [];
   for (const attr in define) {
-    attrs.push(`${attr}="${define[attr]}"`);
+    attrs.push(`${attr}=${quoted(define[attr])}`);
   }
   return `#EXT-X-DEFINE:${attrs.join(',')}`;
 }

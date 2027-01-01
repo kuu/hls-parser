@@ -35,6 +35,7 @@ tsconfig.tsbuildinfo
 *.d.ts
 *.js
 !test/**/*.js
+!perf/**/*.js
 
 # Dependency directories
 node_modules
@@ -47,3 +48,9 @@ jspm_packages
 .node_repl_history
 
 dist
+*.tgz
+*.gz
+.DS_Store
+.agents/
+.worktrees/
+.kiro/

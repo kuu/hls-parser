@@ -15,6 +15,34 @@ for (const {name, m3u8, object} of fixtures) {
   });
 }
 
+test('parse() scales linearly with the number of variants', t => {
+  const count = 32_000;
+  const lines = ['#EXTM3U', '#EXT-X-VERSION:7'];
+  for (let i = 0; i < count; i++) {
+    lines.push(`#EXT-X-STREAM-INF:BANDWIDTH=${i + 1}`, `v${i}.m3u8`);
+  }
+  const start = Date.now();
+  const result = HLS.parse(lines.join('\n'));
+  const elapsed = Date.now() - start;
+  t.is(result.variants.length, count);
+  // Quadratic behavior took ~12s for this input; linear takes tens of ms.
+  t.true(elapsed < 3000, `parse took ${elapsed}ms`);
+});
+test('renditions are attached to matching variants only', t => {
+  const result = HLS.parse([
+    '#EXTM3U',
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a1",NAME="en",URI="a1.m3u8"',
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a2",NAME="fr",URI="a2.m3u8"',
+    '#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO="a1"',
+    'v1.m3u8',
+    '#EXT-X-STREAM-INF:BANDWIDTH=2,AUDIO="a2"',
+    'v2.m3u8'
+  ].join('\n'));
+  t.is(result.variants[0].audio.length, 1);
+  t.is(result.variants[0].audio[0].uri, 'a1.m3u8');
+  t.is(result.variants[1].audio.length, 1);
+  t.is(result.variants[1].audio[0].uri, 'a2.m3u8');
+});
 function buildMessage(propName, actual, expected) {
   if (actual && typeof actual === 'object') {
     actual = JSON.parse(actual);

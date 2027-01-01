@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2290" height="1090" viewBox="0 0 2290 1090" font-family="'Comic Sans MS', 'Chalkboard SE', Helvetica, Arial, sans-serif">
+<defs><marker id="tri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#555" stroke-width="1.2"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M1060,192 V135" fill="none" stroke="#555" stroke-width="2" marker-end="url(#tri)"/>
+<path d="M738,243 V192 H2088 V423" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M1322,192 V423" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M1704,192 V423" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M738,369 V315" fill="none" stroke="#555" stroke-width="2" marker-end="url(#tri)"/>
+<path d="M559,423 V369 H940 V423" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M1079,476 H1184" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1095" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="1157" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M1460,476 H1566" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1477" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="1539" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M559,528 L200,676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="402" y="577" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="176" y="657" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M559,528 V676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="581" y="577" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="581" y="657" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M559,528 L940,676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="711" y="577" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="824" y="657" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M1322,528 L940,676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<path d="M1322,528 V676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<path d="M1322,528 L1700,676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1430" y="565" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<path d="M559,781 V913" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="581" y="814" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<text x="581" y="894" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M1014,528 V676" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M1014,781 V913" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1038" y="568" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="1036" y="893" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M1403,528 V676" fill="none" stroke="#555" stroke-width="2"/>
+<path d="M1403,781 V913" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1426" y="893" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M421,476 H260" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="405" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="290" y="453" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">0..1</text>
+<path d="M1000,423 V345 H2020 V423" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1022" y="400" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="2042" y="400" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<path d="M1070,528 V630 H1780 V676" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1094" y="556" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">1</text>
+<text x="1802" y="660" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#222" text-anchor="middle">n</text>
+<rect x="922" y="65" width="276" height="70" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1060.0" y="111.0" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Data</text>
+<rect x="600" y="243" width="276" height="72" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="738.0" y="290.0" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Playlist</text>
+<rect x="421" y="423" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="559.0" y="469.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Master</text>
+<text x="559.0" y="507.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Playlist</text>
+<rect x="803" y="423" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="941.0" y="469.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Media</text>
+<text x="941.0" y="507.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Playlist</text>
+<rect x="1184" y="423" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1322.0" y="486.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Segment</text>
+<rect x="1566" y="423" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1704.0" y="469.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Partial</text>
+<text x="1704.0" y="507.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Segment</text>
+<rect x="1950" y="423" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="2088.0" y="469.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Prefetch</text>
+<text x="2088.0" y="507.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Segment</text>
+<rect x="30" y="423" width="230" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="145.0" y="469.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Content</text>
+<text x="145.0" y="507.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Steering</text>
+<rect x="62" y="676" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="200.0" y="722.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Session</text>
+<text x="200.0" y="760.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Data</text>
+<rect x="421" y="676" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="559.0" y="739.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Variant</text>
+<rect x="803" y="676" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="941.0" y="739.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Key</text>
+<rect x="1184" y="676" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1322.0" y="722.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Media Init.</text>
+<text x="1322.0" y="760.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Section</text>
+<rect x="1566" y="676" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1704.0" y="722.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Date</text>
+<text x="1704.0" y="760.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Range</text>
+<rect x="421" y="913" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="559.0" y="976.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Rendition</text>
+<rect x="876" y="913" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1014.0" y="959.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Rendition</text>
+<text x="1014.0" y="997.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">Report</text>
+<rect x="1265" y="913" width="276" height="105" rx="14" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="1403.0" y="976.5" font-size="34" font-weight="bold" text-anchor="middle" fill="#111">SpliceInfo</text>
+</svg>
