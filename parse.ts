@@ -348,7 +348,7 @@ function matchTypes(attrs, variant, params) {
   }
 }
 
-function parseVariant(lines, variantAttrs, uri: string, iFrameOnly: boolean, params: Record<string, any>): Variant {
+function parseVariant(mediaLines, variantAttrs, uri: string, iFrameOnly: boolean, params: Record<string, any>): Variant {
   const variant = new Variant({
     uri,
     bandwidth: variantAttrs['BANDWIDTH'],
@@ -364,7 +364,7 @@ function parseVariant(lines, variantAttrs, uri: string, iFrameOnly: boolean, par
     pathwayId: variantAttrs['PATHWAY-ID'],
     programId: variantAttrs['PROGRAM-ID']
   });
-  for (const line of lines) {
+  for (const line of mediaLines) {
     if (line.name === 'EXT-X-MEDIA') {
       const renditionAttrs = line.attributes;
       const renditionType = renditionAttrs['TYPE'];
@@ -423,6 +423,8 @@ function sameKey(key1: Key, key2: Key): boolean {
 function parseMasterPlaylist(lines: Line[], params: Record<string, any>): MasterPlaylist {
   const playlist = new MasterPlaylist();
   let variantIsScored = false;
+  // Collect EXT-X-MEDIA tags once so that each variant doesn't rescan every line.
+  const mediaLines = lines.filter(line => (line as Tag).name === 'EXT-X-MEDIA');
   for (const [index, line] of lines.entries()) {
     const {name, value, attributes} = mapTo<Tag>(line);
     if (name === 'EXT-X-VERSION') {
@@ -438,7 +440,7 @@ function parseMasterPlaylist(lines: Line[], params: Record<string, any>): Master
       if (typeof uri !== 'string' || uri.startsWith('#EXT')) {
         utils.INVALIDPLAYLIST('EXT-X-STREAM-INF must be followed by a URI line');
       }
-      const variant = parseVariant(lines, attributes, uri as string, false, params);
+      const variant = parseVariant(mediaLines, attributes, uri as string, false, params);
       if (variant) {
         if (typeof variant.score === 'number') {
           variantIsScored = true;
@@ -449,7 +451,7 @@ function parseMasterPlaylist(lines: Line[], params: Record<string, any>): Master
         playlist.variants.push(variant);
       }
     } else if (name === 'EXT-X-I-FRAME-STREAM-INF') {
-      const variant = parseVariant(lines, attributes, attributes.URI, true, params);
+      const variant = parseVariant(mediaLines, attributes, attributes.URI, true, params);
       if (variant) {
         playlist.variants.push(variant);
       }
