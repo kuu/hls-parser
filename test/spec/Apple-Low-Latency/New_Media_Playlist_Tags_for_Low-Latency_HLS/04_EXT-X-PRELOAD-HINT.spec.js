@@ -202,3 +202,23 @@ test('#EXT-X-PRELOAD-HINT_07', t => {
     #EXT-X-PRELOAD-HINT:TYPE=MAP,URI="map-2"
   `);
 });
+
+// A hinted Media Initialization Section is written as EXT-X-PRELOAD-HINT, not as EXT-X-MAP.
+test('#EXT-X-PRELOAD-HINT_08', t => {
+  const text = `#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-TARGETDURATION:2
+#EXT-X-SERVER-CONTROL:CAN-BLOCK-RELOAD=YES,PART-HOLD-BACK=0.6
+#EXT-X-PART-INF:PART-TARGET=0.2
+#EXT-X-MAP:URI="map-0"
+#EXTINF:2,
+fs240.mp4
+#EXT-X-PART:DURATION=0.2,URI="fs241.0.mp4"
+#EXT-X-PRELOAD-HINT:TYPE=PART,URI="fs241.1.mp4",BYTERANGE-START=0
+#EXT-X-PRELOAD-HINT:TYPE=MAP,URI="map-1",BYTERANGE-START=100,BYTERANGE-LENGTH=600`;
+
+  t.is(HLS.stringify(HLS.parse(text)), text);
+
+  const withoutLength = text.replace(',BYTERANGE-LENGTH=600', '');
+  t.is(HLS.stringify(HLS.parse(withoutLength)), withoutLength);
+});
