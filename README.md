@@ -198,7 +198,7 @@ This section describes the structure of the object returned by `parse()` method.
 | `endlist`                   | boolean | No       | false        | See [EXT-X-ENDLIST](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.3.4) |
 | `playlistType`              | string | No       | undefined        | See [EXT-X-PLAYLIST-TYPE](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.3.5) |
 | `isIFrame`                  | boolean | No       | undefined        | See [EXT-X-I-FRAMES-ONLY](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.3.6) |
-| `dateRanges`                | [`DateRange`] | No       | []        | Date ranges declared in the playlist. See [EXT-X-DATERANGE](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.7) |
+| `dateRanges`                | [`DateRange`] | No       | []        | Date ranges declared in the playlist. `parse()` puts here every `EXT-X-DATERANGE` of a segment except its last one, which is the segment's `dateRange`. See [EXT-X-DATERANGE](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.7) |
 | `segments`                  | [`Segment`] | No       | []        | A list of available segments |
 | `prefetchSegments`          | [`PrefetchSegment`] | No       | []        | A list of available prefetch segments |
 | `lowLatencyCompatibility`  | object ({canBlockReload?: boolean, canSkipUntil?: number, holdBack?: number, partHoldBack?: number})   | No       | undefined | All four properties are optional (`partHoldBack` is required if the playlist contains `EXT-X-PART` tags). See `CAN-BLOCK-RELOAD`, `CAN-SKIP-UNTIL`, `HOLD-BACK`, and `PART-HOLD-BACK` attributes in [EXT-X-SERVER-CONTROL](https://developer.apple.com/documentation/http_live_streaming/protocol_extension_for_low-latency_hls_preliminary_specification#3281374) |
@@ -220,7 +220,7 @@ This section describes the structure of the object returned by `parse()` method.
 | `key`  | `Key`   | No       | null | `null` if no `EXT-X-KEY` applies. See [EXT-X-KEY](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.4) |
 | `map`  | `MediaInitializationSection`   | No       | null | `null` if no `EXT-X-MAP` applies. See [EXT-X-MAP](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.5) |
 | `programDateTime`  | `Date`   | No       | undefined | See [EXT-X-PROGRAM-DATE-TIME](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.6) |
-| `dateRange`  | `DateRange`   | No       | undefined | See [EXT-X-DATERANGE](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.7) |
+| `dateRange`  | `DateRange`   | No       | undefined | The last `EXT-X-DATERANGE` before the segment. See [EXT-X-DATERANGE](https://tools.ietf.org/html/draft-pantos-http-live-streaming-23#section-4.3.2.7) |
 | `markers`  | [`SpliceInfo`]   | No       | [] | SCTE-35 messages associated with this segment|
 | `parts`  | [`PartialSegment`]   | No       | [] | Partial Segments that constitute this segment |
 | `gap` | boolean | No | undefined | See [EXT-X-GAP](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis#section-4.4.4.7) |

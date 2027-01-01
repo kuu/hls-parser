@@ -339,3 +339,74 @@ test('#EXT-X-DATERANGE_15', t => {
   const text = HLS.stringify(playlist);
   t.true(text.includes('SCTE35-CMD=0x0FFF,X-BYTE=0x01'));
 });
+
+// A Playlist can have several EXT-X-DATERANGE tags before one segment.
+// The last one is the segment's date range, the others are kept in the playlist.
+test('#EXT-X-DATERANGE_16', t => {
+  const playlist = HLS.parse(`
+    #EXTM3U
+    #EXT-X-TARGETDURATION:10
+    #EXT-X-DATERANGE:ID="pre",CLASS="com.apple.hls.interstitial",START-DATE="2010-02-19T14:54:23.031Z",DURATION=15,X-ASSET-URI="http://example.com/pre.m3u8"
+    #EXT-X-DATERANGE:ID="mid",CLASS="com.apple.hls.interstitial",START-DATE="2010-02-19T14:54:33.031Z",DURATION=15,X-ASSET-URI="http://example.com/mid.m3u8"
+    #EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+    #EXT-X-DATERANGE:ID="post",CLASS="com.apple.hls.interstitial",START-DATE="2010-02-19T14:54:43.031Z",DURATION=15,X-ASSET-URI="http://example.com/post.m3u8"
+    #EXTINF:10,
+    http://example.com/1
+    #EXTINF:10,
+    http://example.com/2
+  `);
+  t.deepEqual(playlist.dateRanges.map(({id}) => id), ['pre', 'mid']);
+  t.is(playlist.dateRanges[0].attributes['X-ASSET-URI'], 'http://example.com/pre.m3u8');
+  t.is(playlist.segments[0].dateRange.id, 'post');
+  t.is(playlist.segments[1].dateRange, undefined);
+  const text = HLS.stringify(playlist);
+  for (const id of ['pre', 'mid', 'post']) {
+    t.is(text.split('\n').filter(line => line.startsWith(`#EXT-X-DATERANGE:ID="${id}",`)).length, 1);
+  }
+  const parsed = HLS.parse(text);
+  t.deepEqual([...parsed.dateRanges, parsed.segments[0].dateRange].map(({id}) => id), ['pre', 'mid', 'post']);
+});
+
+// The same holds for the EXT-X-DATERANGE tags after the last segment.
+test('#EXT-X-DATERANGE_17', t => {
+  const playlist = HLS.parse(`
+    #EXTM3U
+    #EXT-X-TARGETDURATION:10
+    #EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+    #EXTINF:10,
+    http://example.com/1
+    #EXT-X-DATERANGE:ID="out",START-DATE="2010-02-19T14:54:33.031Z",PLANNED-DURATION=30,SCTE35-OUT=0xFC002F
+    #EXT-X-DATERANGE:ID="chapter",START-DATE="2010-02-19T14:54:33.031Z",X-TITLE="Part 2"
+  `);
+  t.deepEqual(playlist.dateRanges.map(({id}) => id), ['out']);
+  t.deepEqual(playlist.dateRanges[0].attributes['SCTE35-OUT'], new Uint8Array([252, 0, 47]));
+  t.is(playlist.segments[1].dateRange.id, 'chapter');
+  const text = HLS.stringify(playlist);
+  t.true(text.includes('#EXT-X-DATERANGE:ID="out",'));
+  t.true(text.includes('#EXT-X-DATERANGE:ID="chapter",'));
+});
+
+// If a Playlist contains two EXT-X-DATERANGE tags with the same ID
+// attribute value, then any AttributeName that appears in both tags
+// MUST have the same AttributeValue. So the same tag can appear twice.
+test('#EXT-X-DATERANGE_18', t => {
+  const tag = '#EXT-X-DATERANGE:ID="ads",START-DATE="2010-02-19T14:54:23.031Z",DURATION=20';
+  const onTwoSegments = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+${tag}
+#EXTINF:10,
+http://example.com/1
+${tag}
+#EXTINF:10,
+http://example.com/2`;
+  t.is(HLS.stringify(HLS.parse(onTwoSegments)), onTwoSegments);
+  const onOneSegment = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+${tag}
+#EXT-X-PROGRAM-DATE-TIME:2010-02-19T14:54:23.031Z
+${tag}
+#EXTINF:10,
+http://example.com/1`;
+  t.is(HLS.stringify(HLS.parse(onOneSegment)), onOneSegment);
+});
