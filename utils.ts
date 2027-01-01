@@ -95,7 +95,7 @@ function byteSequenceToHex(sequence: ArrayBuffer | Uint8Array | Record<string, n
   } else {
     bytes = Object.keys(sequence)
       .sort((a, b) => Number(a) - Number(b))
-      .map((key) => sequence[key]);
+      .map(key => sequence[key]);
   }
   if (end === undefined) {
     end = bytes.length;
