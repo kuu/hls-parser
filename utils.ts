@@ -87,13 +87,16 @@ function hexToByteSequence(str: string): Uint8Array {
 function byteSequenceToHex(sequence: ArrayBuffer | Uint8Array | Record<string, number>, start = 0, end?: number) {
   // A playlist cloned through JSON turns a Uint8Array into a plain object
   // such as {0: 1, 1: 2}; accept that form as well as the original types.
-  const bytes: ArrayLike<number> = sequence instanceof Uint8Array
-    ? sequence
-    : sequence instanceof ArrayBuffer
-      ? new Uint8Array(sequence)
-      : Object.keys(sequence)
-        .sort((a, b) => Number(a) - Number(b))
-        .map((key) => sequence[key]);
+  let bytes: ArrayLike<number>;
+  if (sequence instanceof Uint8Array) {
+    bytes = sequence;
+  } else if (sequence instanceof ArrayBuffer) {
+    bytes = new Uint8Array(sequence);
+  } else {
+    bytes = Object.keys(sequence)
+      .sort((a, b) => Number(a) - Number(b))
+      .map((key) => sequence[key]);
+  }
   if (end === undefined) {
     end = bytes.length;
   }
