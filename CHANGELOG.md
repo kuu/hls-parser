@@ -9,6 +9,11 @@ Entries are derived from merged pull requests. Release dates are the npm publish
 Versions with no merged pull requests are omitted. Dependency updates are grouped as "Update dependencies".
 
 ## [Unreleased]
+
+### Fixed
+- `parse()` keeps every `EXT-X-DATERANGE` when several come before one segment. The last one is the segment's `dateRange` as before, the others are in the playlist's `dateRanges`. They used to be dropped ([#204])
+- `stringify()` no longer reports a repeated `EXT-X-DATERANGE` tag as redundant ([#204])
+
 ## [0.16.10] - 2027-01-01
 
 ### Fixed
@@ -672,3 +677,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#199]: https://github.com/kuu/hls-parser/pull/199
 [#200]: https://github.com/kuu/hls-parser/pull/200
 [#202]: https://github.com/kuu/hls-parser/pull/202
+[#204]: https://github.com/kuu/hls-parser/pull/204

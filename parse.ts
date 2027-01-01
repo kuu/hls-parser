@@ -538,7 +538,7 @@ function parseDateRange(attributes) {
   return dateRange;
 }
 
-function parseSegment(lines: Line[], uri: string, start: number, end: number, mediaSequenceNumber: number, discontinuitySequence: number, params: Record<string, any>): Segment {
+function parseSegment(lines: Line[], uri: string, start: number, end: number, mediaSequenceNumber: number, discontinuitySequence: number, params: Record<string, any>, dateRanges: DateRange[]): Segment {
   const segment = new Segment({uri, mediaSequenceNumber, discontinuitySequence});
   let mapHint = false;
   let partHint = false;
@@ -595,6 +595,10 @@ function parseSegment(lines: Line[], uri: string, start: number, end: number, me
     } else if (name === 'EXT-X-PROGRAM-DATE-TIME') {
       segment.programDateTime = value;
     } else if (name === 'EXT-X-DATERANGE') {
+      // A segment holds one date range. The ones before it go to the playlist so that none is lost.
+      if (segment.dateRange) {
+        dateRanges.push(segment.dateRange);
+      }
       segment.dateRange = parseDateRange(attributes);
     } else if (name === 'EXT-X-CUE-OUT') {
       segment.markers.push(new SpliceInfo({
@@ -804,9 +808,6 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
     } else if (name === 'EXT-X-DEFINE') {
       playlist.defines ||= [];
       playlist.defines.push(attributes);
-    } else if (name === 'EXT-X-DATERANGE') {
-      const dateRange = parseDateRange(attributes);
-      playlist.dateRanges.push(dateRange);
     } else if (typeof line === 'string') {
       // uri
       if (segmentStart === -1) {
@@ -818,7 +819,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
       if (prefetchFound) {
         utils.INVALIDPLAYLIST('These segments must appear after all complete segments.');
       }
-      const segment = parseSegment(lines, line, segmentStart, index - 1, mediaSequence++, discontinuitySequence, params);
+      const segment = parseSegment(lines, line, segmentStart, index - 1, mediaSequence++, discontinuitySequence, params, playlist.dateRanges);
       if (segment) {
         [discontinuitySequence, currentKey, currentMap] = addSegment(playlist, segment, discontinuitySequence, currentKey, currentMap);
         if (!containsParts && segment.parts.length > 0) {
@@ -829,7 +830,7 @@ function parseMediaPlaylist(lines: Line[], params: Record<string, any>): MediaPl
     }
   }
   if (segmentStart !== -1) {
-    const segment = parseSegment(lines, '', segmentStart, lines.length - 1, mediaSequence++, discontinuitySequence, params);
+    const segment = parseSegment(lines, '', segmentStart, lines.length - 1, mediaSequence++, discontinuitySequence, params, playlist.dateRanges);
     if (segment) {
       const {parts} = segment;
       if (parts.length > 0 && !playlist.endlist && !parts.at(-1)?.hint) {
