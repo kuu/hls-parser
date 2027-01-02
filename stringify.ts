@@ -189,7 +189,7 @@ function buildKey(key: Key, isSessionKey?: boolean) {
 function buildVariant(lines: LineArray, variant: Variant) {
   const name = variant.isIFrameOnly ? '#EXT-X-I-FRAME-STREAM-INF' : '#EXT-X-STREAM-INF';
   const attrs = [`BANDWIDTH=${variant.bandwidth}`];
-  if (variant.averageBandwidth) {
+  if (variant.averageBandwidth !== undefined) {
     attrs.push(`AVERAGE-BANDWIDTH=${variant.averageBandwidth}`);
   }
   if (variant.isIFrameOnly) {
@@ -233,7 +233,7 @@ function buildVariant(lines: LineArray, variant: Variant) {
       lines.push((buildRendition(rendition)));
     }
   }
-  if (variant.score) {
+  if (variant.score !== undefined) {
     attrs.push(`SCORE=${variant.score}`);
   }
   if (variant.allowedCpc) {

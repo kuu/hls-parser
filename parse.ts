@@ -908,12 +908,12 @@ function checkDateRange(segments: Segment[]) {
     }
     if (dateRange && dateRange.start) {
       hasDateRange = true;
-      if (dateRange.endOnNext && (dateRange.end || dateRange.duration)) {
+      if (dateRange.endOnNext && (dateRange.end || dateRange.duration !== undefined)) {
         utils.INVALIDPLAYLIST('An EXT-X-DATERANGE tag with an END-ON-NEXT=YES attribute MUST NOT contain DURATION or END-DATE attributes.');
       }
       const start = dateRange.start.getTime();
       const duration = dateRange.duration || 0;
-      if (dateRange.end && dateRange.duration) {
+      if (dateRange.end && dateRange.duration !== undefined) {
         if ((start + duration * 1000) !== dateRange.end.getTime()) {
           utils.INVALIDPLAYLIST('END-DATE MUST be equal to the value of the START-DATE attribute plus the value of the DURATION');
         }
