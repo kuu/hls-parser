@@ -155,3 +155,34 @@ test('#EXT-X-MAP_06', t => {
   const text = HLS.stringify(obj);
   t.is(text, utils.stripCommentsAndEmptyLines(sourceText));
 });
+
+// A BYTERANGE without an offset starts at the beginning of the resource
+test('#EXT-X-MAP_07', t => {
+  const playlist = HLS.parse(`
+    #EXTM3U
+    #EXT-X-VERSION:6
+    #EXT-X-TARGETDURATION:10
+    #EXT-X-MAP:URI="main.mp4",BYTERANGE="720"
+    #EXTINF:10,
+    #EXT-X-BYTERANGE:1000@720
+    main.mp4
+    #EXTINF:10,
+    #EXT-X-BYTERANGE:1000
+    main.mp4
+    #EXT-X-MAP:URI="main.mp4",BYTERANGE="300"
+    #EXTINF:10,
+    #EXT-X-BYTERANGE:1000@5000
+    main.mp4
+  `);
+  t.deepEqual(playlist.segments.map(segment => segment.map.byterange), [
+    {length: 720, offset: 0},
+    {length: 720, offset: 0},
+    {length: 300, offset: 0}
+  ]);
+  t.deepEqual(playlist.segments.map(segment => segment.byterange.offset), [720, 1720, 5000]);
+  const lines = HLS.stringify(playlist).split('\n').filter(line => line.startsWith('#EXT-X-MAP:'));
+  t.deepEqual(lines, [
+    '#EXT-X-MAP:URI="main.mp4",BYTERANGE="720@0"',
+    '#EXT-X-MAP:URI="main.mp4",BYTERANGE="300@0"'
+  ]);
+});
