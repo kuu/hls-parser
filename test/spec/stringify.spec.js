@@ -423,3 +423,30 @@ test('stringify.redundancy.allowsRepeatedPrefetchDiscontinuity', t => {
 #EXT-X-PREFETCH:3.ts`;
   t.is(HLS.stringify(HLS.parse(text)), text);
 });
+
+test('stringify.zeroValue.variantScoreAndAverageBandwidth', t => {
+  const text = `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1000,AVERAGE-BANDWIDTH=0,SCORE=0
+v.m3u8`;
+  t.is(HLS.stringify(HLS.parse(text)), text);
+});
+
+test('parse.dateRange.endOnNextWithZeroDuration', t => {
+  const text = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-PROGRAM-DATE-TIME:2024-01-01T00:00:00.000Z
+#EXT-X-DATERANGE:ID="a",CLASS="c",START-DATE="2024-01-01T00:00:00.000Z",DURATION=0,END-ON-NEXT=YES
+#EXTINF:10,
+1.ts`;
+  t.throws(() => HLS.parse(text));
+});
+
+test('parse.dateRange.zeroDurationWithMismatchedEndDate', t => {
+  const text = `#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-PROGRAM-DATE-TIME:2024-01-01T00:00:00.000Z
+#EXT-X-DATERANGE:ID="a",START-DATE="2024-01-01T00:00:00.000Z",END-DATE="2024-01-01T00:00:05.000Z",DURATION=0
+#EXTINF:10,
+1.ts`;
+  t.throws(() => HLS.parse(text));
+});
