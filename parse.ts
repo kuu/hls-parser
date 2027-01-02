@@ -607,7 +607,7 @@ function parseSegment(lines: Line[], uri: string, start: number, end: number, me
     } else if (name === 'EXT-X-CUE-OUT') {
       segment.markers.push(new SpliceInfo({
         type: 'OUT',
-        duration: (attributes && attributes.DURATION) || value
+        duration: attributes?.DURATION ?? value
       }));
     } else if (name === 'EXT-X-CUE-IN') {
       segment.markers.push(new SpliceInfo({
