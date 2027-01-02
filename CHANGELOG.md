@@ -13,7 +13,7 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 ### Fixed
 - `parse()` keeps every `EXT-X-DATERANGE` when several come before one segment. The last one is the segment's `dateRange` as before, the others are in the playlist's `dateRanges`. They used to be dropped ([#204])
 - `stringify()` no longer reports a repeated `EXT-X-DATERANGE` tag as redundant ([#204])
-- `parse()` reads an `EXT-X-MAP` `BYTERANGE` without an offset as starting at byte 0. The offset used to be `-1`, and `stringify()` wrote it as `BYTERANGE="720@-1"`
+- `parse()` reads an `EXT-X-MAP` `BYTERANGE` without an offset as starting at byte 0. The offset used to be `-1`, and `stringify()` wrote it as `BYTERANGE="720@-1"` ([#206])
 
 ## [0.16.10] - 2027-01-01
 
@@ -679,3 +679,4 @@ Versions with no merged pull requests are omitted. Dependency updates are groupe
 [#200]: https://github.com/kuu/hls-parser/pull/200
 [#202]: https://github.com/kuu/hls-parser/pull/202
 [#204]: https://github.com/kuu/hls-parser/pull/204
+[#206]: https://github.com/kuu/hls-parser/pull/206
