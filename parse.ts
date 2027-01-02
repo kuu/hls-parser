@@ -588,6 +588,10 @@ function parseSegment(lines: Line[], uri: string, start: number, end: number, me
         params.compatibleVersion = 5;
       }
       params.hasMap = true;
+      if (attributes['BYTERANGE']?.offset === -1) {
+        // Unlike a segment or a part, there is no previous sub-range to continue from
+        attributes['BYTERANGE'].offset = 0;
+      }
       segment.map = new MediaInitializationSection({
         uri: attributes['URI'],
         byterange: attributes['BYTERANGE']
